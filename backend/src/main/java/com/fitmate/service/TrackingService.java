@@ -45,7 +45,7 @@ public class TrackingService {
       .param("u", uid).param("a", w[0]).param("b", w[1]).query(FoodEntry.class).list();
     var p = profiles.findById(uid).orElseThrow();
     return new NutritionToday(rows, new Totals(sum(rows, FoodEntry::calories), sum(rows, FoodEntry::protein), sum(rows, FoodEntry::carbs), sum(rows, FoodEntry::fat)),
-      p.calorieTarget, p.proteinTarget);
+      p.calorieTarget, p.proteinTarget, p.carbTarget, p.fatTarget);
   }
   /** Macros are computed here from per-100 g values, never trusted from the client for database foods. */
   public NutritionToday logFood(Long uid, FoodReq r) {

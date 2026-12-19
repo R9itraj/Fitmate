@@ -1,1 +1,9 @@
 @import "tailwindcss";
+@theme { --color-brand: #b8245a; --color-brand-dark: #8f1a47; --color-go: #6db33f; }
+body { font-family: system-ui, sans-serif; }
+input[type="checkbox"] { accent-color: var(--color-go); }
+.dark-map { background: #000; }
+.dark-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(1.15) saturate(0.4); }
+.dark-map .glow { filter: drop-shadow(0 0 6px #22e07a); }
+.dark-map .leaflet-control-attribution { background: rgba(0, 0, 0, 0.6); color: #9ca3af; }
+.dark-map .leaflet-control-attribution a { color: #d1d5db; }

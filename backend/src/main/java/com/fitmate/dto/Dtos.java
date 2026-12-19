@@ -7,7 +7,7 @@ public final class Dtos {
   public record Login(@NotBlank String email, @NotBlank String password) {}
   public record Token(String token) {}
   public record Profile(@Min(13) @Max(120) Integer age, @Positive Double height, @Positive Double currentWeight,
-    @Positive Double targetWeight, String fitnessGoal, String activityLevel, String dietaryPreference, @Positive Integer waterTargetMl, @Positive Integer calorieTarget, @Positive Integer proteinTarget) {}
+    @Positive Double targetWeight, String fitnessGoal, String activityLevel, String dietaryPreference, @Positive Integer waterTargetMl, @Positive Integer calorieTarget, @Positive Integer proteinTarget, @Positive Integer carbTarget, @Positive Integer fatTarget) {}
   public record Me(String name, Profile profile) {}
   public record CheckInReq(@Min(1) @Max(5) int energyLevel,
     @NotNull @Pattern(regexp = "Poor|Average|Good|Excellent") String sleepQuality,
@@ -29,7 +29,7 @@ public final class Dtos {
     @PositiveOrZero Double kcal, @PositiveOrZero Double protein, @PositiveOrZero Double carbs, @PositiveOrZero Double fat) {}
   public record FoodEntry(long id, String name, String mealType, double grams, double calories, double protein, double carbs, double fat) {}
   public record Totals(double calories, double protein, double carbs, double fat) {}
-  public record NutritionToday(List<FoodEntry> entries, Totals totals, Integer calorieTarget, Integer proteinTarget) {}
+  public record NutritionToday(List<FoodEntry> entries, Totals totals, Integer calorieTarget, Integer proteinTarget, Integer carbTarget, Integer fatTarget) {}
   public record MeasurementReq(@Positive Double weight, @Positive Double waist, @Positive Double chest, @Positive Double arms, @Positive Double hips) {}
   public record Measurement(String entryDate, Double weight, Double waist, Double chest, Double arms, Double hips) {}
   public record Milestone(int days, String name) {}
