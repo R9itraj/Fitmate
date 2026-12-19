@@ -20,7 +20,7 @@ type Hist = { id: number; workoutDate: string; workoutType: string; duration: nu
 type Ex = { name: string; muscle: string; sets: string }
 const blank = (): Ex => ({ name: '', muscle: '', sets: '' })
 
-export function WorkoutPage() {
+export function WorkoutPage({ defaultType, onSaved }: { defaultType?: string | null; onSaved?: () => void }) {
   const { data, error, setError, load, note, setNote } = useLoad<Hist[]>('/workouts/history')
   const [ex, setEx] = useState<Ex[]>([blank()])
   const edit = (i: number, k: keyof Ex, v: string) => setEx(ex.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
@@ -33,7 +33,7 @@ export function WorkoutPage() {
         return { weight: w, reps: r }
       }) }))
       await api('/workouts', 'POST', { workoutType: d.workoutType, durationMin: num(d.durationMin), exercises })
-      form.reset(); setEx([blank()]); setError(''); setNote('Workout saved'); load()
+      form.reset(); setEx([blank()]); setError(''); setNote('Workout saved'); load(); onSaved?.()
     } catch (x) { setError((x as Error).message) }
   }
   return (
@@ -41,7 +41,7 @@ export function WorkoutPage() {
       <h1 className="sr-only">Workout</h1>
       <form onSubmit={save} className={card + ' space-y-3'}>
         <h2 className="font-bold">Log today's workout</h2>
-        <input className={input} name="workoutType" placeholder="Type, e.g. Chest" aria-label="Workout type" required />
+        <input className={input} name="workoutType" key={defaultType ?? 'none'} defaultValue={defaultType ?? ''} placeholder="Type, e.g. Chest" aria-label="Workout type" required />
         <input className={input} name="durationMin" type="number" min={1} placeholder="Duration (minutes)" aria-label="Duration in minutes" required />
         {ex.map((x, i) => (
           <fieldset key={i} className="space-y-2 rounded-lg border border-neutral-300 p-3">

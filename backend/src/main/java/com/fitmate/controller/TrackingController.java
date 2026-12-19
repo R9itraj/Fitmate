@@ -18,4 +18,7 @@ public class TrackingController {
   @DeleteMapping("/nutrition/food-logs/{id}") NutritionToday deleteFood(Authentication a, @PathVariable Long id) { return t.deleteFood(uid(a), id); }
   @GetMapping("/measurements") List<Measurement> measurements(Authentication a) { return t.measurements(uid(a)); }
   @PostMapping("/measurements") List<Measurement> addMeasurement(Authentication a, @Valid @RequestBody MeasurementReq r) { return t.addMeasurement(uid(a), r); }
+  @GetMapping("/workouts/plan") List<PlanDay> plan(Authentication a) { return t.plan(uid(a)); }
+  @PutMapping("/workouts/plan") List<PlanDay> savePlan(Authentication a, @Valid @RequestBody PlanReq r) { return t.savePlan(uid(a), r); }
+  @GetMapping("/workouts/records") List<PersonalRecord> records(Authentication a) { return t.records(uid(a)); }
 }

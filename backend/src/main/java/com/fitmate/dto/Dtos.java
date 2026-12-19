@@ -5,7 +5,8 @@ import java.util.List;
 public final class Dtos {
   public record Register(@NotBlank String name, @NotBlank @Email String email, @Size(min = 8, max = 72) String password, @NotBlank String timezone) {}
   public record Login(@NotBlank String email, @NotBlank String password) {}
-  public record Token(String token) {}
+  public record Token(String token, String refreshToken) {}
+  public record RefreshReq(@NotBlank String refreshToken) {}
   public record Profile(@Min(13) @Max(120) Integer age, @Positive Double height, @Positive Double currentWeight,
     @Positive Double targetWeight, String fitnessGoal, String activityLevel, String dietaryPreference, @Positive Integer waterTargetMl, @Positive Integer calorieTarget, @Positive Integer proteinTarget, @Positive Integer carbTarget, @Positive Integer fatTarget) {}
   public record Me(String name, Profile profile) {}
@@ -67,4 +68,7 @@ public final class Dtos {
   public record HabitView(long id, String title, boolean doneToday) {}
   public record GoalReq(@NotBlank @Size(max = 100) String title, @NotNull java.time.LocalDate targetDate) {}
   public record GoalView(long id, String title, String targetDate, boolean done) {}
+  public record PlanDay(@Min(1) @Max(7) int dayOfWeek, @Size(max = 40) String focus) {}
+  public record PlanReq(@Valid @NotEmpty @Size(max = 7) List<PlanDay> days) {}
+  public record PersonalRecord(String exercise, double weight, int reps, String date) {}
 }

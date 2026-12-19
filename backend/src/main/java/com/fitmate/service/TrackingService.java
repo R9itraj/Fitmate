@@ -83,4 +83,25 @@ public class TrackingService {
       .param("u", uid).param("w", r.weight()).param("a", r.waist()).param("c", r.chest()).param("r", r.arms()).param("h", r.hips()).update();
     return measurements(uid);
   }
+
+  public List<PlanDay> plan(Long uid) {
+    var saved = jdbc.sql("select day_of_week, focus from workout_plan where user_id = :u").param("u", uid).query(PlanDay.class).list();
+    return java.util.stream.IntStream.rangeClosed(1, 7).mapToObj(day -> saved.stream().filter(p -> p.dayOfWeek() == day).findFirst().orElse(new PlanDay(day, null))).toList();
+  }
+  @Transactional public List<PlanDay> savePlan(Long uid, PlanReq r) {
+    for (var day : r.days()) {
+      if (day.focus() == null || day.focus().isBlank()) jdbc.sql("delete from workout_plan where user_id = :u and day_of_week = :d").param("u", uid).param("d", day.dayOfWeek()).update();
+      else jdbc.sql("insert into workout_plan(user_id, day_of_week, focus) values(:u, :d, :f) on conflict (user_id, day_of_week) do update set focus = excluded.focus")
+        .param("u", uid).param("d", day.dayOfWeek()).param("f", day.focus().trim()).update();
+    }
+    return plan(uid);
+  }
+  /** Heaviest set per exercise (ties go to more reps, then the most recent). */
+  public List<PersonalRecord> records(Long uid) {
+    return jdbc.sql("""
+      select distinct on (lower(e.exercise_name)) e.exercise_name as exercise, s.weight, s.repetitions as reps, to_char(w.workout_date, 'YYYY-MM-DD') as date
+      from exercise_set s join exercise e on e.id = s.exercise_id join workout w on w.id = e.workout_id
+      where w.user_id = :u and s.weight > 0
+      order by lower(e.exercise_name), s.weight desc, s.repetitions desc, w.workout_date desc""").param("u", uid).query(PersonalRecord.class).list();
+  }
 }

@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Award, Bell, Dumbbell, Home as HomeIcon, LogOut, TrendingUp, User, Utensils } from 'lucide-react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { api } from './api'
+import { api, signOut } from './api'
 import { StreakCard } from './Streak'
 import { NoticeBanner, RewardsPage } from './Rewards'
 import { DueReminders, RemindersPage } from './Reminders'
 import { Analytics, CoachCard } from './Insights'
 import { GoalsCard, HabitsCard, SleepCard, WalkCard } from './Lifestyle'
-import { ProgressPage, WorkoutPage } from './Tracking'
+import { ProgressPage } from './Tracking'
+import { WorkoutScreen } from './Plan'
 import { NutritionPage } from './Nutrition'
 
 type Profile = Record<string, string | number | null>
@@ -23,9 +24,9 @@ function Auth({ done }: { done: () => void }) {
   async function submit(e: FormEvent<HTMLFormElement>) {
     const data = read(e)
     try {
-      const r = await api<{ token: string }>(`/auth/${join ? 'register' : 'login'}`, 'POST',
+      const r = await api<{ token: string; refreshToken: string }>(`/auth/${join ? 'register' : 'login'}`, 'POST',
         { ...data, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })
-      sessionStorage.setItem('token', r.token); done()
+      sessionStorage.setItem('token', r.token); sessionStorage.setItem('refresh', r.refreshToken); done()
     } catch (x) { setError((x as Error).message) }
   }
   if (!started) return (
@@ -79,7 +80,7 @@ function ProfilePage({ me, setMe }: { me: Me; setMe: (m: Me) => void }) {
         </label>))}
       <button className={button}>Save profile</button>
       <p role="status">{message}</p>
-      <button type="button" className="block underline" onClick={() => { sessionStorage.clear(); location.reload() }}>Sign out</button>
+      <button type="button" className="block underline" onClick={signOut}>Sign out</button>
     </form>
   )
 }
@@ -188,7 +189,7 @@ export default function App() {
         {sideTabs.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2 ${isActive ? 'bg-white/25 font-bold' : 'hover:bg-white/10'}`}>
             <Icon size={20} />{label}</NavLink>))}
-        <button className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-white/10" onClick={() => { sessionStorage.clear(); location.reload() }}><LogOut size={20} />Sign out</button>
+        <button className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-white/10" onClick={signOut}><LogOut size={20} />Sign out</button>
       </aside>
       <div className="md:ml-60">
         <header className="flex items-start justify-between rounded-b-3xl bg-linear-to-b from-brand to-brand-dark px-5 pb-14 pt-8 text-white md:px-8">
@@ -199,7 +200,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/profile" element={<ProfilePage me={me} setMe={setMe} />} />
-            <Route path="/workout" element={<WorkoutPage />} />
+            <Route path="/workout" element={<WorkoutScreen />} />
             <Route path="/nutrition" element={<NutritionPage />} />
             <Route path="/progress" element={<><ProgressPage /><Analytics /></>} />
             <Route path="/rewards" element={<RewardsPage />} />
